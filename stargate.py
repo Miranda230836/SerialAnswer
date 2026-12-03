@@ -39,3 +39,11 @@ def scan(center, ch):
         if p and p[16] == 0:
             light = struct.unpack("<H", p[10+(ch-1)*2 : 12+(ch-1)*2])[0]
             if light > best: best, best_ang = light, ang
+     call(0x20, struct.pack("<f", best_ang), 9)
+     time.sleep(0.5)
+     
+     p = call(0x02, expect_len=18)
+     if p and p[16] == 0:
+            sample = struct.unpack("<H", p[0:2])[0]
+            light = struct.unpack("<H", p[10+(ch-1)*2 : 12+(ch-1)*2])[0]
+        time.sleep(0.1)
