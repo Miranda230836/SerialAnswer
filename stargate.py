@@ -54,3 +54,10 @@ def scan(center, ch):
             break
         time.sleep(0.2)
 scan(a1, 1); scan(a2, 2); scan(a3, 3)
+p = call(0x03, expect_len=14)
+l1, l2, l3 = struct.unpack("<HHH", p[6:12])
+if min(l1, l2, l3) >= thresh:
+    if call(0x40, expect_len=3)[1] == 0:
+        print("开门成功")
+else:
+    print("光强不达标，开门失败")
