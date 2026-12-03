@@ -28,3 +28,14 @@ def call(cmd, payload=b"", expect_len=0):
 p = call(0x01, expect_len=20)
 if not p: raise Exception("读铭牌失败")
 star, a1, a2, a3, speed, thresh = struct.unpack("<HffffH", p)
+def scan(center, ch):
+    best, best_ang = 0, center
+
+    for i in range(-15, 16):
+        ang = round(center + i * 1.0, 1)
+        call(0x20, struct.pack("<f", ang), 9)
+        time.sleep(0.5)
+        p = call(0x02, expect_len=18)
+        if p and p[16] == 0:
+            light = struct.unpack("<H", p[10+(ch-1)*2 : 12+(ch-1)*2])[0]
+            if light > best: best, best_ang = light, ang
