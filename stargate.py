@@ -47,3 +47,10 @@ def scan(center, ch):
             sample = struct.unpack("<H", p[0:2])[0]
             light = struct.unpack("<H", p[10+(ch-1)*2 : 12+(ch-1)*2])[0]
         time.sleep(0.1)
+     while True:
+        p = call(0x30, b"\x01" + struct.pack("<HBfH", sample, ch, best_ang, light), 3)
+        if p:
+            print(f"通道{ch} 存档成功：光强={light} @ {best_ang:.1f}°")
+            break
+        time.sleep(0.2)
+scan(a1, 1); scan(a2, 2); scan(a3, 3)
