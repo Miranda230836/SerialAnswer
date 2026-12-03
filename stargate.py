@@ -11,4 +11,17 @@ def crc16(data):
             else:
                  c=(c << 1)&0xFFFF 
     return c
-
+def call(cmd, payload=b"", expect_len=0):
+      global seq
+      for _ in range(3):
+        seq = (seq + 1) % 256
+        raw = bytes([3, cmd, seq, len(payload)]) + payload
+        ser.write(b"\xA5\x5A" + raw + struct.pack("<H", crc16(raw)))
+        time.sleep(0.1)
+        data = ser.read(ser.in_waiting)
+        idx = data.find(b"\xA5\x5A")
+        if idx != -1 and len(data) >= idx + 8 + expect_len:
+            pkt = data[idx : idx + 8 + expect_len]
+            if struct.unpack("<H", pkt[-2:])[0] == crc16(pkt[2:-2]):
+                return pkt[6:-2]
+    return None
