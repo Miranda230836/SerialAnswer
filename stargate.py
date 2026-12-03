@@ -25,3 +25,6 @@ def call(cmd, payload=b"", expect_len=0):
             if struct.unpack("<H", pkt[-2:])[0] == crc16(pkt[2:-2]):
                 return pkt[6:-2]
     return None
+p = call(0x01, expect_len=20)
+if not p: raise Exception("读铭牌失败")
+star, a1, a2, a3, speed, thresh = struct.unpack("<HffffH", p)
